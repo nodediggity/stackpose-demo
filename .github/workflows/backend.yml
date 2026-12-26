@@ -15,9 +15,11 @@ defaults:
   run:
     working-directory: backend
 
+# Each pull request has its own group, and pushes to main have theirs. A merged pull request's ref is
+# main, so with one group by ref, its cleanup would cancel the merge's deploy (stackpose #40).
 concurrency:
-  group: backend-${{ github.ref }}
-  cancel-in-progress: true
+  group: backend-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -30,7 +32,7 @@ jobs:
           persist-credentials: false
       # Validates the config, showing each problem on its line of the pull request,
       # builds it, and proves the Worker bundles, without touching Cloudflare.
-      - uses: nodediggity/stackpose/action@v1.4.0
+      - uses: nodediggity/stackpose/action@v1.4.1
         with:
           working-directory: backend
           openapi: openapi.json
