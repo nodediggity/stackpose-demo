@@ -1,0 +1,20 @@
+{
+  "name": "backend",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.19" },
+  "scripts": {
+    "validate": "stackpose validate",
+    "build": "stackpose build",
+    "dev": "stackpose dev",
+    "deploy": "stackpose build && wrangler deploy"
+  },
+  "dependencies": {
+    "@stackpose/cloudflare": "1.4.0",
+    "@stackpose/core": "1.4.0"
+  },
+  "devDependencies": {
+    "stackpose": "1.4.0",
+    "wrangler": "^4.177.0"
+  }
+}

@@ -1,0 +1,175 @@
+# yaml-language-server: $schema=./node_modules/@stackpose/core/schema/stackpose.schema.json
+#
+# The stackpose demo: each route is one screen of the iOS app, showing one feature.
+# Deployed to https://demo.stackpose.dev. The upstream it calls is ../upstream.
+version: 1
+
+openapi:
+  title: stackpose demo
+  version: 1.0.0
+  servers: [https://demo.stackpose.dev]
+
+# Every route needs a valid token from the demo's Auth0 tenant, unless it says otherwise.
+tokens:
+  issuer: https://stackpose-demo.eu.auth0.com/
+  audience: https://demo.stackpose.dev
+  jwks: https://stackpose-demo.eu.auth0.com/.well-known/jwks.json
+
+upstreams:
+  # The demo's fake APIs. A step that takes longer than 1.5s fails, so mode=slow shows a timeout.
+  shop:
+    baseUrl: https://upstream.stackpose.dev
+    timeout: 1500ms
+
+  # The same upstream, signed in as the user: the app's token is passed on.
+  account:
+    baseUrl: https://upstream.stackpose.dev
+    auth: { type: forward, header: authorization }
+
+  # The same upstream, signed in as stackpose itself, with a token from Auth0's client credentials.
+  partner:
+    baseUrl: https://upstream.stackpose.dev
+    auth:
+      type: oauth2-client-credentials
+      tokenUrl: https://stackpose-demo.eu.auth0.com/oauth/token
+      clientId: { secret: PARTNER_CLIENT_ID }
+      clientSecret: { secret: PARTNER_CLIENT_SECRET }
+      clientAuth: body
+      audience: https://upstream.stackpose.dev
+
+shared:
+  profile:
+    steps:
+      profile: { upstream: shop, path: /v1/profile }
+      promotions: { upstream: shop, path: /promotions }
+    respond:
+      name: $profile.name
+      avatar: $profile.avatar
+      promotions: { $map: $promotions, to: { title: $.title } }
+
+routes:
+  # Composition and shaping: one call from the app, three upstream calls. user and orders run at once;
+  # recommendations reads user, so it waits for it. Server-Timing shows the waterfall. Only the fields
+  # the screen shows come back.
+  - path: /demo/overview/:userId
+    token: none
+    steps:
+      user: { upstream: shop, path: "/users/${request.params.userId}" }
+      orders: { upstream: shop, path: "/users/${request.params.userId}/orders" }
+      recommendations: { upstream: shop, path: /recommendations, query: { user: "${user.id}" } }
+    respond:
+      name: $user.name
+      avatar: $user.avatarUrl
+      orders: { $map: $orders, to: { id: $.id, status: $.status } }
+      recommended: { $map: $recommendations, to: { id: $.id, name: $.name } }
+
+  # Failures: the app chooses how each upstream behaves with ?reviews=, ?recommendations= and ?inventory=,
+  # each ok, slow, fail or flaky, and sees what each onError does.
+  - path: /demo/products/:id
+    token: none
+    steps:
+      product: { upstream: shop, path: "/catalog/products/${request.params.id}" }
+      reviews:
+        upstream: shop
+        path: "/reviews/${request.params.id}"
+        query: { mode: "${request.query.reviews}" }
+        onError: omit
+      recommendations:
+        upstream: shop
+        path: /recommendations
+        query: { mode: "${request.query.recommendations}" }
+        onError: default
+        default: []
+      inventory:
+        upstream: shop
+        path: "/inventory/${request.params.id}"
+        query: { mode: "${request.query.inventory}", key: "${request.query.key}" }
+        retry: { attempts: 1 }
+        onError: partial
+    respond:
+      name: $product.name
+      priceCents: $product.priceCents
+      reviews: { $map: $reviews, to: { author: $.author, stars: $.stars } }
+      recommended: { $map: $recommendations, to: { id: $.id, name: $.name } }
+      inStock: $inventory.inStock
+
+  # Caching in the Cache API: fresh for a minute, then served stale for an hour while it refreshes.
+  # madeAt and call show when the upstream made the answer.
+  - path: /demo/catalog
+    token: none
+    cache: { ttl: 1m, stale: 1h }
+    steps:
+      catalog: { upstream: shop, path: /catalog/products }
+    respond:
+      madeAt: $catalog.madeAt
+      call: $catalog.call
+      products: { $map: $catalog.products, to: { id: $.id, name: $.name, priceCents: $.priceCents } }
+
+  # The same, kept in KV, shared by every data centre. KV's writes are counted, so this one keeps longer.
+  - path: /demo/catalog/global
+    token: none
+    cache: { ttl: 10m, stale: 1d, store: kv }
+    steps:
+      catalog: { upstream: shop, path: /catalog/products }
+    respond:
+      madeAt: $catalog.madeAt
+      call: $catalog.call
+      products: { $map: $catalog.products, to: { id: $.id, name: $.name } }
+
+  # App versions: the app sends x-app-version. 2.x reads the v2 API; both share the rest.
+  - path: /demo/profile
+    token: none
+    versions:
+      - range: ">=2.0.0"
+        extends: profile
+        steps:
+          profile: { upstream: shop, path: /v2/profile }
+        respond:
+          name: $profile.displayName
+          avatar: $profile.images.avatar
+          pronouns: $profile.pronouns
+          promotions: { $map: $promotions, to: { title: $.title } }
+      - range: "<2.0.0"
+        extends: profile
+
+  # Signed out and in: a token is optional. Signed in, the feed adds picks for the user.
+  - path: /demo/feed
+    token: optional
+    steps:
+      feed: { upstream: shop, path: /feed }
+      personal:
+        upstream: shop
+        path: /feed/personal
+        query: { user: "${request.claims.sub}" }
+        onError: omit
+    respond:
+      items: { $map: $feed.items, to: { id: $.id, name: $.name } }
+      forYou: { $map: $personal.items, to: { id: $.id, name: $.name, reason: $.reason } }
+      signedInAs: $request.claims.sub
+
+  # A token is required, and the answer is built from its claims, kept for each user apart.
+  - path: /demo/me
+    cache: { ttl: 1m }
+    steps:
+      user: { upstream: shop, path: "/users/${request.claims.sub}" }
+    respond:
+      sub: $request.claims.sub
+      name: $user.name
+      scopes: $request.claims.scope
+
+  # The upstream checks the user's own token, which stackpose passes on.
+  - path: /demo/account/orders
+    steps:
+      orders: { upstream: account, path: /account/orders }
+    respond:
+      sub: $orders.sub
+      orders: { $map: $orders.orders, to: { id: $.id, status: $.status } }
+
+  # The upstream trusts only stackpose's own service token, never the app.
+  - path: /demo/partner
+    token: none
+    steps:
+      catalog: { upstream: partner, path: /partner/catalog }
+    respond:
+      partner: $catalog.partner
+      products: { $map: $catalog.products, to: { id: $.id, name: $.name } }

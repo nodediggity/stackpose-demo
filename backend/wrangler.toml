@@ -1,0 +1,24 @@
+name = "stackpose-demo"
+main = "src/worker.ts"
+compatibility_date = "2026-12-17"
+# The upstream is a Worker on the same zone (upstream.stackpose.dev). Without this, Cloudflare answers stackpose's calls to it 404.
+compatibility_flags = ["global_fetch_strictly_public"]
+workers_dev = false
+routes = [{ pattern = "demo.stackpose.dev", custom_domain = true }]
+
+# Run the Worker near your upstreams rather than near the caller. A backend for
+# frontends mostly waits on upstream calls, so this usually cuts the time to answer.
+[placement]
+mode = "smart"
+
+[observability]
+enabled = true
+
+# Where /demo/catalog/global keeps its answers (store: kv).
+[[kv_namespaces]]
+binding = "STACKPOSE_CACHE"
+id = "6cd61ebe5261460f9a66779a489ec242"
+
+# Each pull request's preview needs this block, even empty. A preview gets none
+# of the vars or bindings above: give it its own here, pointed at test resources.
+[previews]
