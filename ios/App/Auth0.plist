@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyLists/PropertyList-1.0.dtd">
+<!-- The demo's Auth0 tenant and its native iOS client. Neither is a secret: the client has none, and signs in with PKCE. -->
+<plist version="1.0">
+<dict>
+    <key>ClientId</key>
+    <string>YltKlWmFv2QvAT9oXogUKVoyoA67kWF7</string>
+    <key>Domain</key>
+    <string>stackpose-demo.eu.auth0.com</string>
+</dict>
+</plist>
