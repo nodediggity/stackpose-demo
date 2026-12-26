@@ -35,7 +35,11 @@ jobs:
           working-directory: backend
           openapi: openapi.json
       # The iOS app's client is generated from the committed openapi.json, so it must match the config.
-      - run: git diff --exit-code -- openapi.json || { echo "::error file=backend/openapi.json::openapi.json is out of date: run npx stackpose build --openapi openapi.json in backend and commit it"; exit 1; }
+      - run: |
+          if ! git diff --exit-code -- openapi.json; then
+            echo "::error file=backend/openapi.json::openapi.json is out of date. Run npx stackpose build --openapi openapi.json in backend, and commit it."
+            exit 1
+          fi
       # GitHub gives a pull request from a fork no secrets, so it can't have a preview.
       - if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
         run: echo "::notice::Pull requests from forks get no preview, because GitHub gives them no secrets."
