@@ -45,6 +45,11 @@ public struct Response<Value: Sendable>: Sendable {
     public let result: Result<Value, Failure>
     public let exchange: Exchange?
 
+    public init(result: Result<Value, Failure>, exchange: Exchange?) {
+        self.result = result
+        self.exchange = exchange
+    }
+
     public var value: Value? { try? result.get() }
 
     public var failure: Failure? {
@@ -92,3 +97,5 @@ private extension DemoClient {
         }
     }
 }
+
+extension Response: Equatable where Value: Equatable {}
