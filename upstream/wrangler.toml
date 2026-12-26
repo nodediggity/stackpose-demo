@@ -1,0 +1,13 @@
+name = "stackpose-demo-upstream"
+main = "src/index.ts"
+compatibility_date = "2026-12-17"
+workers_dev = false
+
+# The demo's fake APIs, which stackpose calls from demo.stackpose.dev.
+routes = [{ pattern = "upstream.stackpose.dev", custom_domain = true }]
+
+[vars]
+AUTH0_ISSUER = "https://stackpose-demo.eu.auth0.com/"
+
+[observability]
+enabled = true

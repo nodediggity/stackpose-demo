@@ -1,0 +1,16 @@
+{
+  "name": "stackpose-demo-upstream",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@stackpose/core": "1.4.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}
