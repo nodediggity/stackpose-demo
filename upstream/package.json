@@ -8,7 +8,7 @@
     "deploy": "wrangler deploy"
   },
   "dependencies": {
-    "@stackpose/core": "1.4.0"
+    "@stackpose/core": "1.4.1"
   },
   "devDependencies": {
     "wrangler": "4.177.0"

@@ -14,9 +14,10 @@ defaults:
   run:
     working-directory: upstream
 
+# A deploy to main that has started always finishes; a pull request's newer push cancels its older run.
 concurrency:
-  group: upstream-${{ github.ref }}
-  cancel-in-progress: true
+  group: upstream-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
