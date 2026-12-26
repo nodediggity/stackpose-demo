@@ -1,0 +1,47 @@
+name: ios
+
+on:
+  push:
+    branches: [main]
+    paths: [ios/**, .github/workflows/ios.yml]
+  pull_request:
+    paths: [ios/**, .github/workflows/ios.yml]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: ios
+
+concurrency:
+  group: ios-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The newest Xcode on the runner: the app targets iOS 26 and is built with Swift 6.2 or later.
+      - name: Choose Xcode
+        run: |
+          xcode=$(find /Applications -maxdepth 1 -name "Xcode_*.app" | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+      - name: Test DemoKit
+        working-directory: ios/DemoKit
+        run: swift test
+      # The UI tests call the deployed demo, so they're left to pull requests' authors to run, not every push.
+      - name: Build the app and its UI tests
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r,ds in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in ds if 'iPhone' in d['name']))")
+          xcodebuild build-for-testing -project StackposeDemo.xcodeproj -scheme StackposeDemo -destination "id=$device" -quiet
+      - name: The Xcode project matches project.yml
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          git diff --exit-code -- StackposeDemo.xcodeproj || { echo "::error::StackposeDemo.xcodeproj is out of date: run xcodegen generate in ios/ and commit it."; exit 1; }
