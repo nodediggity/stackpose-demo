@@ -18,9 +18,10 @@ struct PrettyJSONTests {
     }
 
     @Test func leavesBracesCommasColonsAndEscapedQuotesInsideStringsAlone() {
-        #expect(PrettyJSON.format(Data(#"{"a":"x, {y}: [z] \"q\""}"#.utf8)) == """
+        #expect(PrettyJSON.format(Data(#"{"a":"say \"a, {b}: [c]\" ok","d":1}"#.utf8)) == """
         {
-          "a": "x, {y}: [z] \\"q\\""
+          "a": "say \\"a, {b}: [c]\\" ok",
+          "d": 1
         }
         """)
     }
