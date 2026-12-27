@@ -4,8 +4,30 @@ A working example of [stackpose](https://stackpose.com): a backend for frontends
 
 - **The backend:** [`backend/stackpose.yaml`](backend/stackpose.yaml), live at `https://demo.stackpose.dev`.
 - **Its upstream:** [`upstream/`](upstream), fake shop APIs at `https://upstream.stackpose.dev`, which can be made slow or failing per request.
-- **Sign-in:** an Auth0 tenant, `stackpose-demo.eu.auth0.com`.
-- **The iOS app:** coming in [`ios/`](ios).
+- **Sign-in:** an Auth0 tenant, `stackpose-demo.eu.auth0.com`, with one demo user.
+- **The iOS app:** [`ios/`](ios), a SwiftUI app shaped like a small outdoor shop's, with a screen for each feature.
+
+## The iOS app
+
+Each screen sends one request to `demo.stackpose.dev` and draws the answer the way a shop's app would. Below it, **Under the hood** shows what stackpose did: the status and round trip, each step's time from `Server-Timing`, the headers stackpose added, and the body.
+
+| | | |
+|:-:|:-:|:-:|
+| ![The home screen: a welcome, the signed-in demo user, and the demos by feature](docs/screenshots/home.png) | ![One call, three upstreams: Ada Lovelace's orders and picks, from three upstream calls](docs/screenshots/composition.png) | ![Under the hood: each step's time as a bar, user and orders side by side and recommendations after them](docs/screenshots/under-the-hood.png) |
+| **Home:** every demo, by feature | **One call, three upstreams** | **Under the hood:** user and orders run side by side |
+| ![When upstreams fail: the product with stock unknown, and the failed inventory step](docs/screenshots/failures.png) | ![Stale while it refreshes: the catalogue served stale from the cache](docs/screenshots/caching.png) | ![Your token's claims: the token's sub and scopes](docs/screenshots/tokens.png) |
+| **When upstreams fail:** a partial answer | **Stale while it refreshes** | **Your token's claims** |
+
+To run it, open `ios/StackposeDemo.xcodeproj` in Xcode 26 or later and run it on an iPhone simulator. No Apple developer account is needed.
+
+**Signing in.** Sign-up is off. Everyone signs in as the one demo user, whose details are published on purpose and shown in the app:
+
+- **Email:** `demo@stackpose.dev`
+- **Password:** `stackpose-demo-2026`
+
+A token from it is for the demo API only, can read only made-up data, and expires in an hour. Each day at 04:00 UTC, [a job](.github/workflows/reset.yml) puts the account back: the password, any lockouts cleared, its refresh tokens revoked, and any other user deleted.
+
+**The client is written by hand,** in the [`DemoKit`](ios/DemoKit) package, not generated from `backend/openapi.json`: stackpose can't know an upstream's types, so the document leaves each field untyped, and a generated client would be too.
 
 ## Try it
 
@@ -50,7 +72,9 @@ The backend and the upstream are on the same zone, so `backend/wrangler.toml` se
 
 ## Deploying
 
-Pushes to `main` deploy each folder that changed, using the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. A pull request that changes the backend gets a preview Worker. The backend's check fails if `backend/openapi.json` doesn't match the config, because the iOS app's client is generated from it.
+Pushes to `main` deploy each folder that changed, using the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. A pull request that changes the backend gets a preview Worker. The backend's check fails if `backend/openapi.json` doesn't match the config.
+
+The iOS check tests `DemoKit`, builds the app and its UI tests, and checks the Xcode project matches `ios/project.yml`. The daily reset uses `AUTH0_RESET_CLIENT_ID` and `AUTH0_RESET_CLIENT_SECRET`, from an Auth0 client that can only manage users and their refresh tokens, and only runs from `main`.
 
 ## Licence
 
