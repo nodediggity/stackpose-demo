@@ -17,7 +17,7 @@ struct VersionsDemo: View {
 
     var body: some View {
         DemoScreen(
-            title: "App versions",
+            feature: .versions,
             summary: "The app sends its version in x-app-version. Version 2 and later read the profile from the upstream's v2 API, which has pronouns. Older apps keep the v1 answer. Both versions share their other steps through one shared block.",
             tryThis: "Switch between 1.4.0 and 2.1.0 and compare the bodies. A version that isn't one is refused.",
             loader: loader
@@ -27,10 +27,31 @@ struct VersionsDemo: View {
             }
             .accessibilityIdentifier("appVersion")
         } answer: { profile, _ in
-            LabeledContent("Name", value: profile.name)
-            LabeledContent("Pronouns", value: profile.pronouns ?? "Not in this version's answer")
-                .accessibilityIdentifier("pronouns")
-            ForEach(profile.promotions, id: \.self) { Text($0) }
+            HStack(spacing: 14) {
+                Avatar(name: profile.name, url: profile.avatar, size: 64)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(profile.name).font(.title3.weight(.semibold))
+                    Group {
+                        if let pronouns = profile.pronouns {
+                            Pill(text: pronouns, color: .purple)
+                        } else {
+                            Text("Pronouns: Not in this version's answer").font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("pronouns")
+                }
+            }
+            .padding(.vertical, 4)
+            ForEach(profile.promotions, id: \.self) { promotion in
+                Label(promotion, systemImage: "tag.fill")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Theme.accent)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Theme.accent.opacity(0.12), in: .rect(cornerRadius: 10))
+                    .listRowSeparator(.hidden)
+            }
         }
     }
 }
