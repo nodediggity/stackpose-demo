@@ -1,4 +1,4 @@
-# The Xcode project is made from this file by XcodeGen (`xcodegen generate` in this folder), and committed,
+# The Xcode project is made from this file by XcodeGen 2.46.0 (`xcodegen generate` in this folder), and committed,
 # so opening StackposeDemo.xcodeproj needs nothing installed.
 name: StackposeDemo
 options:
