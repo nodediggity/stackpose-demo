@@ -53,6 +53,20 @@ final class DemoUITests: XCTestCase {
         XCTAssertTrue(element("pronouns", in: app).label.contains("Not in this version's answer"))
     }
 
+    func test_featureIcons_areHiddenFromVoiceOver() {
+        let app = launch()
+        let row = app.buttons["When upstreams fail"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        // VoiceOver reads the row as one element, by its label: the icon's name mustn't be in it.
+        XCTAssertEqual(row.label, "When upstreams fail, A product page that survives a broken API")
+
+        open("When upstreams fail", in: app)
+
+        let summary = element("summary", in: app)
+        XCTAssertTrue(summary.waitForExistence(timeout: 5))
+        XCTAssertTrue(summary.label.hasPrefix("Each part of this product comes from its own upstream call"), summary.label)
+    }
+
     // MARK: - Helpers
 
     private func launch() -> XCUIApplication {

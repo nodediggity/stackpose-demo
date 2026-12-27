@@ -66,6 +66,9 @@ private struct Intro: View {
                 IconTile(symbol: feature.symbol, color: feature.color, size: 44)
                 Text(summary).font(.subheadline)
             }
+            // One element, read as the summary: the icon only decorates it.
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("summary")
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "lightbulb.fill")
                     .foregroundStyle(.yellow)

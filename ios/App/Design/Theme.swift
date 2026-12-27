@@ -85,11 +85,16 @@ struct IconTile: View {
     var size: CGFloat = 34
 
     var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: size * 0.48, weight: .semibold))
-            .foregroundStyle(.white)
+        // A shape with the symbol drawn on it, so VoiceOver skips it: the row's title already says what it is.
+        RoundedRectangle(cornerRadius: size * 0.26)
+            .fill(color.gradient)
             .frame(width: size, height: size)
-            .background(color.gradient, in: .rect(cornerRadius: size * 0.26))
+            .overlay {
+                Image(systemName: symbol)
+                    .font(.system(size: size * 0.48, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .accessibilityHidden(true)
+            }
             .accessibilityHidden(true)
     }
 }
@@ -138,11 +143,15 @@ struct ProductArt: View {
     var size: CGFloat = 64
 
     var body: some View {
-        Image(systemName: ProductArt.symbol(for: name))
-            .font(.system(size: size * 0.42, weight: .medium))
-            .foregroundStyle(ProductArt.color(for: name))
+        RoundedRectangle(cornerRadius: size * 0.22)
+            .fill(ProductArt.color(for: name).opacity(0.14).gradient)
             .frame(width: size, height: size)
-            .background(ProductArt.color(for: name).opacity(0.14).gradient, in: .rect(cornerRadius: size * 0.22))
+            .overlay {
+                Image(systemName: ProductArt.symbol(for: name))
+                    .font(.system(size: size * 0.42, weight: .medium))
+                    .foregroundStyle(ProductArt.color(for: name))
+                    .accessibilityHidden(true)
+            }
             .accessibilityHidden(true)
     }
 
