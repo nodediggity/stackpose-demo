@@ -36,7 +36,7 @@ jobs:
         with:
           working-directory: backend
           openapi: openapi.json
-      # The iOS app's client is generated from the committed openapi.json, so it must match the config.
+      # openapi.json is committed for anyone generating a client, so it must match the config.
       - run: |
           if ! git diff --exit-code -- openapi.json; then
             echo "::error file=backend/openapi.json::openapi.json is out of date. Run npx stackpose build --openapi openapi.json in backend, and commit it."
