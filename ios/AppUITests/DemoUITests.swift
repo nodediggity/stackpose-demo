@@ -26,7 +26,7 @@ final class DemoUITests: XCTestCase {
 
         app.buttons["send"].tap()
 
-        XCTAssertTrue(app.staticTexts["Answer"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["In the app"].waitForExistence(timeout: 15))
         XCTAssertTrue(scroll(to: "inStock", in: app).label.contains("Unknown: the answer is partial"))
         XCTAssertTrue(scroll(to: "header-x-stackpose-partial", in: app).exists)
     }

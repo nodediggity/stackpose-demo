@@ -24,7 +24,7 @@ struct FailuresDemo: View {
 
     var body: some View {
         DemoScreen(
-            title: "When upstreams fail",
+            feature: .failures,
             summary: "Each part of this product comes from its own upstream call, and each says what stackpose does when it fails: reviews are left out, recommendations fall back to an empty list, and stock makes the answer partial. Inventory is retried once.",
             tryThis: "Make inventory flaky: its first call fails, the retry works, and the answer is whole. Make it fail, and the answer is partial, with x-stackpose-partial and _errors saying which step failed. Slow goes past the 1.5 s timeout.",
             loader: loader
@@ -36,18 +36,96 @@ struct FailuresDemo: View {
             BehaviourPicker(title: "Inventory (partial, retried)", selection: $choices.inventory)
                 .accessibilityIdentifier("inventoryMode")
         } answer: { product, _ in
-            LabeledContent("Name", value: product.name)
-            LabeledContent("Price", value: Decimal(product.priceCents) / 100, format: .currency(code: "GBP"))
-            LabeledContent("Reviews", value: product.reviews.map { "\($0.count)" } ?? "Left out")
-                .accessibilityIdentifier("reviews")
-            LabeledContent("Recommended", value: product.recommended.isEmpty ? "None (the default)" : product.recommended.map(\.name).formatted(.list(type: .and)))
-                .accessibilityIdentifier("recommended")
-            LabeledContent("In stock", value: product.inStock.map { "\($0)" } ?? "Unknown: the answer is partial")
-                .accessibilityIdentifier("inStock")
-            ForEach(product.failedSteps, id: \.self) { failed in
-                LabeledContent("Failed: \(failed.step)", value: [failed.code, failed.status.map { "\($0)" }].compactMap(\.self).joined(separator: " "))
+            HStack(spacing: 16) {
+                ProductArt(name: product.name, size: 88)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(product.name).font(.title3.weight(.semibold))
+                    Text(product.priceCents.pounds).font(.title3).foregroundStyle(Theme.accent)
+                    StockLine(inStock: product.inStock)
+                }
+            }
+            .padding(.vertical, 6)
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Reviews").font(.headline)
+                if let reviews = product.reviews {
+                    ForEach(reviews, id: \.self) { review in
+                        HStack {
+                            Text(review.author).font(.subheadline)
+                            Spacer()
+                            Stars(count: review.stars)
+                        }
+                    }
+                    Text("\(reviews.count) reviews").font(.caption).foregroundStyle(.secondary)
+                        .accessibilityIdentifier("reviews")
+                } else {
+                    Text("Left out: reviews failed, and this step's rule is to omit them.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                        .accessibilityIdentifier("reviews")
+                }
+            }
+            .padding(.vertical, 4)
+            VStack(alignment: .leading, spacing: 8) {
+                Text("You might also like").font(.headline)
+                if product.recommended.isEmpty {
+                    Text("None (the default): recommendations failed, so stackpose sent an empty list.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                        .accessibilityIdentifier("recommended")
+                } else {
+                    ProductRow(products: product.recommended)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("recommended")
+                }
+            }
+            .padding(.vertical, 4)
+            if !product.failedSteps.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("The answer is partial", systemImage: "exclamationmark.triangle.fill")
+                        .font(.headline).foregroundStyle(.orange)
+                    ForEach(product.failedSteps, id: \.self) { failed in
+                        HStack {
+                            Text(failed.step).font(.callout.monospaced())
+                            Spacer()
+                            Text([failed.code, failed.status.map { "\($0)" }].compactMap(\.self).joined(separator: " "))
+                                .font(.callout.monospaced()).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .padding(.vertical, 4)
             }
         }
+    }
+}
+
+/// How many are in stock, or that nobody knows, because the inventory step failed.
+private struct StockLine: View {
+    let inStock: Int?
+
+    var body: some View {
+        Group {
+            if let inStock {
+                Label("\(inStock) in stock", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+            } else {
+                Label("Unknown: the answer is partial", systemImage: "questionmark.circle.fill").foregroundStyle(.orange)
+            }
+        }
+        .font(.footnote.weight(.medium))
+        .accessibilityIdentifier("inStock")
+    }
+}
+
+private struct Stars: View {
+    let count: Int
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(0..<5, id: \.self) { index in
+                Image(systemName: index < count ? "star.fill" : "star")
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(.yellow)
+        .accessibilityElement()
+        .accessibilityLabel("\(count) of 5 stars")
     }
 }
 
