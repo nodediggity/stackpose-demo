@@ -1,0 +1,11 @@
+{
+  "name": "stackpose-demo-reset",
+  "private": true,
+  "type": "module",
+  "description": "Puts the demo's Auth0 tenant back as it should be: one demo user with the published password, nothing else.",
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "reset": "node src/main.ts"
+  },
+  "engines": { "node": ">=26" }
+}

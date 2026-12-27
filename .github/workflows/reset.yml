@@ -1,0 +1,56 @@
+name: reset
+
+# Each day, puts the demo's Auth0 tenant back as it should be: the demo user with the published password, its
+# refresh tokens revoked, any blocks cleared, and no other users. See reset/src/reset.ts.
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: [reset/**, .github/workflows/reset.yml]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: reset
+
+concurrency:
+  group: reset-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm test
+
+  reset:
+    needs: test
+    # Only from main: a pull request never gets the reset client's secret.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm run reset
+        env:
+          AUTH0_DOMAIN: stackpose-demo.eu.auth0.com
+          AUTH0_CLIENT_ID: ${{ secrets.AUTH0_RESET_CLIENT_ID }}
+          AUTH0_CLIENT_SECRET: ${{ secrets.AUTH0_RESET_CLIENT_SECRET }}
+          # Published in the README and the app, on purpose: anyone may sign in as the demo user.
+          DEMO_EMAIL: demo@stackpose.dev
+          DEMO_PASSWORD: stackpose-demo-2026
