@@ -23,6 +23,7 @@
 		A04E2166BC945A21F44C63BA /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 554D1B0CE620CB3093C17C0D /* Theme.swift */; };
 		ACA9E0F8278C288876510FA4 /* TimingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890151CC55D8008599FC3C8E /* TimingView.swift */; };
 		C854735BFF32152EA513E0A0 /* OverviewDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B1AB047957DB315AE0AB828 /* OverviewDemo.swift */; };
+		EE663EF3F13280A85AB712A8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8167B85FB6D8AE97577F2344 /* Assets.xcassets */; };
 		FB4C96C3101A65DF38F31015 /* DemoUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8191B7C9C1DEA132213AB5A4 /* DemoUITests.swift */; };
 /* End PBXBuildFile section */
 
@@ -47,6 +48,7 @@
 		554D1B0CE620CB3093C17C0D /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		75CE1929D3722AD582EDB801 /* StackposeDemo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = StackposeDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7B1AB047957DB315AE0AB828 /* OverviewDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewDemo.swift; sourceTree = "<group>"; };
+		8167B85FB6D8AE97577F2344 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		8191B7C9C1DEA132213AB5A4 /* DemoUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoUITests.swift; sourceTree = "<group>"; };
 		890151CC55D8008599FC3C8E /* TimingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimingView.swift; sourceTree = "<group>"; };
 		A6AF6562A0F98A74AE433BFB /* TokenDemos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenDemos.swift; sourceTree = "<group>"; };
@@ -113,6 +115,7 @@
 		89F4D9EE76226B7237D6132A /* App */ = {
 			isa = PBXGroup;
 			children = (
+				8167B85FB6D8AE97577F2344 /* Assets.xcassets */,
 				48217339378E9719E57A162D /* Auth0.plist */,
 				E649AF30D93DE59F8705C28F /* Auth0Account.swift */,
 				2425D3D717685D156B91222F /* Composition.swift */,
@@ -241,6 +244,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EE663EF3F13280A85AB712A8 /* Assets.xcassets in Resources */,
 				1FBAAB9776A80562C9671987 /* Auth0.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -291,6 +295,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
@@ -477,6 +482,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
