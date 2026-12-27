@@ -10,6 +10,11 @@ final class Auth0Account: Account {
     /// `offline_access` gets a refresh token, so the user stays signed in after the access token's hour.
     private static let scope = "openid profile offline_access read:profile"
 
+    /// The demo's one user. Sign-up is off, and anyone may sign in as this user, so its password is published.
+    /// A daily job sets it back and revokes the user's refresh tokens.
+    static let demoEmail = "demo@stackpose.dev"
+    static let demoPassword = "stackpose-demo-2026"
+
     private let credentials = CredentialsManager(authentication: Auth0.authentication())
     private let logger = Logger(subsystem: "dev.stackpose.demo", category: "sign-in")
 
@@ -23,6 +28,8 @@ final class Auth0Account: Account {
             .audience(Auth0Account.audience)
             .scope(Auth0Account.scope)
             .useEphemeralSession()
+            // Fills in the email on Auth0's page, so only the password needs typing.
+            .parameters(["login_hint": Auth0Account.demoEmail])
             .start()
         try credentials.store(credentials: signedIn)
     }
