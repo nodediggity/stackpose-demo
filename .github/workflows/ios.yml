@@ -41,7 +41,13 @@ jobs:
           device=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r,ds in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in ds if 'iPhone' in d['name']))")
           xcodebuild build-for-testing -project StackposeDemo.xcodeproj -scheme StackposeDemo -destination "id=$device" -quiet
       - name: The Xcode project matches project.yml
+        # The same XcodeGen that made the committed project: other versions stamp it differently.
+        env:
+          XCODEGEN_VERSION: 2.46.0
+          XCODEGEN_SHA256: 4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806
         run: |
-          brew install xcodegen
-          xcodegen generate
+          curl -sSL -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
           git diff --exit-code -- StackposeDemo.xcodeproj || { echo "::error::StackposeDemo.xcodeproj is out of date: run xcodegen generate in ios/ and commit it."; exit 1; }
